@@ -6,7 +6,10 @@ WORKDIR /app
 COPY pom.xml .
 COPY src ./src
 
-RUN mvn -U -e -X clean package -DskipTests
+RUN wget -S -O /tmp/spring-boot-parent.pom \
+    https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-starter-parent/4.1.3/spring-boot-starter-parent-4.1.3.pom
+
+RUN mvn -U clean package -DskipTests
 
 FROM eclipse-temurin:21-jre
 
