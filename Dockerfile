@@ -6,7 +6,7 @@ WORKDIR /app
 COPY pom.xml .
 COPY src ./src
 
-RUN mvn -U clean package -DskipTests
+RUN mvn -U -e -X clean package -DskipTests
 
 FROM eclipse-temurin:21-jre
 
