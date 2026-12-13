@@ -31,10 +31,28 @@ public class UsersController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<String> registerUser(@RequestBody Users user){
-        usersRepository.save(user);
+    public ResponseEntity<String> registerUser(@RequestBody Users user) {
+        String username = user.getUser_name();
 
-        return ResponseEntity.ok("Registered");
+        if (username == null || username.isBlank()) {
+            return ResponseEntity.badRequest().body("Username is required");
+        }
+
+        user.setUser_name(username.trim());
+
+        if (usersRepository.existsUsernameIgnoreCase(user.getUser_name())) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body("Username is already taken");
+        }
+
+        try {
+            usersRepository.save(user);
+            return ResponseEntity.ok("Registered");
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            // The database index also catches simultaneous registration attempts.
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body("Username is already taken");
+        }
     }
 
     @PostMapping("/login")
