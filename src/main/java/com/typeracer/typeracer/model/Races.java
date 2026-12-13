@@ -12,6 +12,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 @Entity
@@ -23,13 +24,21 @@ public class Races {
     private long race_id;
     private int text_id;
     private String status;
-    @Column(insertable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private Instant created_at;
     private Instant started_at;
 
     @JsonIgnore
     @OneToMany(mappedBy = "race", cascade = CascadeType.ALL)
     private List<RaceParticipants> participants;
+
+
+    @PrePersist
+    protected void onCreate() {
+        if(created_at == null){
+            created_at = Instant.now();
+        }
+    }
 
     public Instant getStarted_at() {
         return started_at;
